@@ -1,0 +1,32 @@
+name: Publish Atlas Mundi
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/atlas.yml']
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Verify and unpack the atlas release
+        run: |
+          curl -fLsS --retry 3 https://github.com/goiku/world-atlas/releases/download/v1.0.0/map-build.zip -o atlas.zip
+          echo '5bc02171cb3f7683d6557a47d0b17458fc2a49d3e7d6e68b60c6deff08bacafd  atlas.zip' | sha256sum -c -
+          unzip -q atlas.zip -d site
+          test -f site/index.html
+          test -f site/atlas/guide-EDO.js
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - name: Publish website
+        id: deployment
+        uses: actions/deploy-pages@v4
