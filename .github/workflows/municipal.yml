@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/municipal.yml','jp-update.zip']
+    paths: ['.github/workflows/municipal.yml','jp-update.zip','profiles15.zip']
 permissions:
   contents: read
   pages: write
@@ -28,6 +28,14 @@ jobs:
           for archive in cn-photos-*.zip; do
             if [ -f "$archive" ]; then unzip -oq "$archive" 'cn-photos/*.jpg' -d site; fi
           done
+          if [ -f profiles15.zip ]; then
+            unzip -oq profiles15.zip -d site
+            for book in site/profiles/CN-*.js; do
+              target="site/local-cn/$(basename "$book")"
+              test -f "$target"
+              cat "$book" >> "$target"
+            done
+          fi
           test -f site/municipal.js
           test -f site/local-jp/47.js
       - uses: actions/configure-pages@v5
