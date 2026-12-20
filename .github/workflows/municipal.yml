@@ -25,6 +25,9 @@ jobs:
           echo '5bc02171cb3f7683d6557a47d0b17458fc2a49d3e7d6e68b60c6deff08bacafd  atlas.zip' | sha256sum -c -
           unzip -q atlas.zip -d site
           unzip -oq jp-update.zip -d site
+          for archive in cn-photos-*.zip; do
+            if [ -f "$archive" ]; then unzip -oq "$archive" 'cn-photos/*.jpg' -d site; fi
+          done
           test -f site/municipal.js
           test -f site/local-jp/47.js
       - uses: actions/configure-pages@v5
